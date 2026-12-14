@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#F7F6F2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#12181F" media="(prefers-color-scheme: dark)">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mon genou">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Mon genou</title>
+<meta name="x-search" content="Un tracker mobile de rééducation du tendon rotulien. Il affiche la séance du jour selon la phase du programme et le jour de la semaine, permet de cocher les exercices, de noter la douleur sur 10 et le test de squat en pente, et montre un historique simple. Design sobre crème et bleu nuit, comme un carnet d'entraînement.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#F7F6F2,#12181F);--card:light-dark(#FDFCF9,#1C2430);--ink:light-dark(#1C2430,#EEF0F2);--soft:light-dark(#4A5160,#B9C0CA);--line:light-dark(#DDD9CF,#2E3846);--acc:light-dark(#B54A1A,#F0956B);--alt:light-dark(#ECEAE3,#18202A);--ok:light-dark(#2F6B4F,#7FD3A8);--warn:light-dark(#8A5A00,#F2C46B);--bad:light-dark(#A3261A,#FF8E80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:'Space Grotesk',-apple-system,'Segoe UI',Roboto,Arial,sans-serif;margin:0;line-height:1.1}
+main{max-width:640px;margin:0 auto;padding:calc(20px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) calc(112px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+html{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
+button,label.ex{touch-action:manipulation;user-select:none;-webkit-user-select:none}
+header{margin-bottom:20px}.meta{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:6px}.chip{font-size:13px;font-weight:600;padding:4px 10px;border-radius:99px;background:var(--alt);color:var(--ink)}
+h1{font-size:34px}
+.date{color:var(--soft);font-size:15px}
+.phases{display:flex;gap:6px;margin:8px 0 20px}
+.phases button{flex:1;height:48px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 16px Inter,sans-serif;cursor:pointer}
+.phases button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.hero{background:var(--ink);color:var(--bg);border-radius:20px;padding:22px 20px;margin-bottom:16px}
+.hero .k{font-size:14px;opacity:.8}
+.hero h2{font-size:28px;margin:4px 0 6px}
+.hero p{margin:0;font-size:15px;opacity:.85}
+section{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px;margin-bottom:16px}
+section h3{font-size:20px;margin-bottom:12px}
+.ex{display:flex;align-items:center;gap:14px;padding:12px 0;border-top:1px solid var(--line);cursor:pointer}
+.ex:first-of-type{border-top:0}
+.ex input{width:26px;height:26px;accent-color:var(--acc);flex:none}
+.ex b{display:block;font-weight:600}
+.ex span{color:var(--soft);font-size:15px}
+.ex.done b{text-decoration:line-through;opacity:.6}
+.bar{height:8px;background:var(--alt);border-radius:8px;overflow:hidden;margin-top:12px}
+.bar i{display:block;height:100%;background:var(--acc);width:0}
+.pain{margin:14px 0}
+.pain label{display:flex;justify-content:space-between;font-weight:600}
+.pain output{font:700 22px 'Space Grotesk',sans-serif}
+input[type=range]{width:100%;height:44px;accent-color:var(--acc)}
+input[type=range].unset{opacity:.45}
+.ticks{display:flex;justify-content:space-between;font-size:13px;color:var(--soft);margin-top:-6px}
+.verdict{border-radius:12px;padding:12px 14px;background:var(--alt);font-size:15px;margin-top:6px}
+.verdict b{display:block}
+.v0 b{color:var(--ok)}.v1 b{color:var(--warn)}.v2 b{color:var(--bad)}
+textarea{width:100%;min-height:64px;font:16px Inter,sans-serif;border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--bg);color:var(--ink)}
+.dock{position:fixed;left:0;right:0;bottom:0;padding:10px max(16px,env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-top:1px solid var(--line)}
+.dock>*{max-width:608px;margin-left:auto;margin-right:auto}
+.save{display:block;width:100%;height:52px;border:0;border-radius:14px;background:var(--acc);color:#fff;font:600 17px Inter,sans-serif;cursor:pointer}
+:root[data-theme=dark] .save{color:#1C2430}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .save{color:#1C2430}}
+.status{font-size:13px;color:var(--soft);text-align:center;min-height:0}.status:not(:empty){margin-bottom:6px}
+.hist{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.dy{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;color:var(--soft)}
+.dy i{display:grid;place-items:center;width:100%;aspect-ratio:1;border-radius:10px;background:var(--alt);font:700 15px 'Space Grotesk',-apple-system,Roboto,Arial,sans-serif;font-style:normal;color:var(--ink)}
+.dy.today i{outline:2px solid var(--ink);outline-offset:1px}
+.dy i.c0{background:var(--ok);color:var(--bg)}.dy i.c1{background:var(--warn);color:var(--bg)}.dy i.c2{background:var(--bad);color:var(--bg)}
+.dy small{font-size:11px;height:14px;color:var(--ink)}
+.hr{display:grid;grid-template-columns:72px minmax(0,1fr) 44px;align-items:center;gap:10px;font-size:14px}
+.hr .t{height:14px;background:var(--alt);border-radius:7px;overflow:hidden}
+.hr .t i{display:block;height:100%;border-radius:7px}
+.hr .n{text-align:right;font-weight:600}
+.muted{color:var(--soft);font-size:14px}
+.crit li{margin-bottom:6px}
+.next{height:48px;width:100%;border-radius:12px;border:1px solid var(--ink);background:transparent;color:var(--ink);font:600 16px Inter,sans-serif;cursor:pointer;margin-top:8px}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.warn{border-color:var(--acc)}
+.tabs{display:flex;gap:6px;margin-bottom:12px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.bar i{transition:width .3s}
+</style></head><body>
+<main>
+<header><h1>Mon genou</h1><div class="meta"><span class="date" id="date"></span><span class="chip" id="weekinfo"></span></div></header>
+<div class="muted">Phase en cours</div>
+<div class="phases" id="phases"></div>
+<div class="hero" id="hero"></div>
+<section><h3>Séance du jour</h3><div id="list"></div><div class="bar"><i id="prog"></i></div></section>
+<section><h3>Douleur</h3>
+<div class="pain"><label for="pEx">Pendant la séance <output id="oEx">–</output></label><input type="range" id="pEx" min="0" max="10" step="1" value="0"><div class="ticks"><span>0 rien</span><span>5</span><span>10 pire</span></div></div>
+<div class="pain"><label for="pAm">Ce matin, au lever ou dans les escaliers <output id="oAm">–</output></label><input type="range" id="pAm" min="0" max="10" step="1" value="0"><div class="ticks"><span>0</span><span>5</span><span>10</span></div></div>
+<div class="pain"><label for="pTest">Test squat en pente (1 fois par semaine) <output id="oTest">–</output></label><input type="range" id="pTest" min="0" max="10" step="1" value="0"><div class="ticks"><span>0</span><span>5</span><span>10</span></div></div>
+<div class="verdict" id="verdict"></div>
+<label class="muted" for="note" style="display:block;margin-top:14px">Note (basket, sensations…)</label>
+<textarea id="note"></textarea>
+
+</section>
+<section><h3>14 derniers jours</h3><div class="muted" style="margin-bottom:10px">Douleur la plus haute de chaque jour. Vert 0–3, jaune 4–5, rouge 6+. ✓ = séance faite.</div><div class="hist" id="hist"></div></section>
+<section><h3 id="critT"></h3><ul class="crit" id="crit"></ul><button class="next" id="next"></button></section>
+<section id="bk"><h3>Sauvegarde</h3>
+<p class="muted" id="bkinfo"></p>
+<button class="next" id="dl">Télécharger une sauvegarde</button>
+<button class="next" id="cp">Copier la sauvegarde (texte)</button>
+<label class="muted" for="paste" style="display:block;margin-top:14px">Restaurer : choisis un fichier de sauvegarde ou colle le texte</label>
+<input type="file" id="file" accept=".json,application/json,text/plain" style="margin:8px 0;font-size:16px;max-width:100%">
+<textarea id="paste" placeholder="Colle ici le texte d’une sauvegarde"></textarea>
+<button class="next" id="rs">Restaurer depuis le texte collé</button>
+<div class="status" id="bkst"></div></section>
+<p class="muted">Règle : 0 à 3 sur 10 = continuer · 4 à 5 = garder le même niveau · 6 et plus = revenir en arrière. En cas de gonflement, blocage ou douleur la nuit, consulte un kiné.</p>
+</main>
+<div class="dock"><div class="status" id="status"></div><button class="save" id="save">Enregistrer la journée</button></div>
+<script>
+{
+const D=['Dim','Lun','Mar','Mer','Jeu','Ven','Sam'];
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parse=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
+const today=new Date();const TODAY=ymd(today);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const iso=[['chaise','Chaise murale jambe gauche, 60–90°','5 × 45 s, 2 min de repos'],['squat45','Squat tenu à 45°','5 × 45 s']];
+const extra=[['mollets','Mollets sur une jambe','3 × 15'],['pont','Pont fessier sur une jambe','3 × 12']];
+function force(w){const k=w<=2?0:w<=4?1:w<=6?2:3;
+ return [['spanish','Spanish squat (élastique derrière les genoux)',['4 × 15','4 × 12','4 × 10 avec sac','4 × 8 avec sac'][k]],
+ ['split','Split squat avec sac lesté',['4 × 15','4 × 12','4 × 10','4 × 8 puis 4 × 6'][k]],
+ ['bulgare','Squat bulgare, pied arrière sur une chaise',['3 × 12','3 × 10 avec sac','3 × 8 avec sac','3 × 6, sac plus lourd'][k]],
+ ['chaise1','Squat sur une jambe vers une chaise',['3 × 8','3 × 10','3 × 8 avec sac','3 × 6 avec sac'][k]],
+ ['mollets','Mollets sur une marche + pont fessier, une jambe',['3 × 15','3 × 15 avec sac','3 × 12 avec sac','3 × 10 avec sac'][k]]].map(x=>[x[0],x[1],x[2]+' · 3 s descente, 3 s montée'])}
+const pente=['pente','Squat sur une jambe en pente, avec sac','3 × 10–15'];
+const rebonds=['rebonds','Corde à sauter ou petits rebonds, deux pieds','3 × 30 s'];
+const box=['box','Sauts sur une marche haute, redescendre en marchant','3 × 6'];
+const course=['course','Course en ligne droite, allure facile','15–20 min'];
+function sauts(w){const c=Math.min(120,Math.round(50*Math.pow(1.15,w-1)));
+ return [['s1','Sauts verticaux deux pieds, réception amortie','3 × 8'],['s2','Sauts en longueur enchaînés','3 × 6'],['s3','Sauts sur une jambe : place, avant, côté','3 × 6 par jambe'],['s4','Drop jumps depuis 30 puis 40 cm','3 × 5'],['s5','Changements de direction, arrêts','4 × 20 s']].map((x,i)=>i==0?[x[0],x[1],x[2]+' · environ '+c+' contacts au total']:x)}
+const iso1=[['isoE','Isométrie (chaise murale)','5 × 45 s']];
+const PH={
+1:{name:'Isométrie',plan:(d,w)=>({t:'Isométrie',x:[1,3,5].includes(d)?[...iso,...extra]:iso}),crit:['Squat en pente ≤ 3/10','Pas de hausse de douleur le lendemain pendant au moins 1 semaine']},
+2:{name:'Lent et lourd',plan:(d,w)=>[1,3,5].includes(d)?{t:'Force',x:force(w)}:d==0?{t:'Repos',x:[]}:{t:'Isométrie',x:iso},crit:['Squat en pente ≤ 2/10','Squat bulgare 3 × 6 avec environ 20 kg, douleur ≤ 3/10','Jambe gauche au moins 90 % aussi forte que la droite']},
+3:{name:'Déclive et rebonds',plan:(d,w)=>({1:{t:'Force + pente',x:[...force(7).slice(0,3),pente]},2:{t:'Rebonds + course',x:[rebonds,course]},3:{t:'Isométrie',x:iso1},4:{t:'Force + pente',x:[...force(7).slice(0,3),pente]},5:{t:'Rebonds + sauts',x:[rebonds,box]},6:{t:'Course',x:[course]},0:{t:'Repos',x:[]}})[d],crit:['Squat en pente ≤ 2/10 avec charge','Rebonds et sauts sans douleur le lendemain pendant 2 semaines']},
+4:{name:'Pliométrie',plan:(d,w)=>[1,5].includes(d)?{t:'Sauts',x:sauts(w)}:d==3?{t:'Force',x:force(7).slice(0,3)}:d==0?{t:'Repos',x:[]}:{t:'Isométrie',x:iso1},crit:['Sauts sur une jambe et drop jumps ≤ 2/10, lendemain calme','Saut sur la jambe gauche ≥ 90 % de la droite','VISA-P à 80 ou plus']},
+5:{name:'Retour au basket',plan:(d,w)=>{const p=Math.min(5,w);const pal=['Shoot et dribble seul, sans sauts maximaux','Technique avec sauts, sans contact','Entraînement collectif, sans match','Match court, 15–20 min','Match complet'][p-1];
+ return d==2?{t:'Force',x:force(7).slice(0,3)}:[4,6].includes(d)?{t:'Basket, palier '+p,x:[['isoE','Isométrie avant de jouer','5 × 45 s'],['bb',pal,'Reste au palier si le lendemain n’est pas calme']]}:{t:'Repos ou isométrie',x:iso1}},crit:['Garde 1 à 2 séances de force par semaine toute la saison']}
+};
+const S={phase:1,start:'2026-11-30',days:{}};
+let db=null,cur={done:[]};
+const $=id=>document.getElementById(id);
+function load(){try{const j=JSON.parse(localStorage.getItem('genou')||'null');if(j){Object.assign(S,j)}}catch(e){}}
+function keep(){try{localStorage.setItem('genou',JSON.stringify(S));return true}catch(e){return false}}
+function week(){return Math.max(1,Math.floor((parse(TODAY)-parse(S.start))/864e5/7)+1)}
+function render(){
+ $('date').textContent=today.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
+ const w=week();$('weekinfo').textContent='Semaine '+w+' de la phase';
+ $('phases').innerHTML=[1,2,3,4,5].map(n=>`<button data-p="${n}" aria-pressed="${S.phase==n}" aria-label="Phase ${n} : ${PH[n].name}">${n}</button>`).join('');
+ const P=PH[S.phase],pl=P.plan(today.getDay(),w);
+ $('hero').innerHTML=`<div class="k">Phase ${S.phase} · ${esc(P.name)}</div><h2>${esc(pl.t)}</h2><p>${pl.x.length?'Douleur à 3/10 maximum pendant les exercices.':'Jour de repos : marche, mobilité, rien d’intense.'}</p>`;
+ cur=Object.assign({done:[],pEx:null,pAm:null,pTest:null,note:''},S.days[TODAY]||{});
+ $('list').innerHTML=pl.x.length?pl.x.map(e=>`<label class="ex${cur.done.includes(e[0])?' done':''}"><input type="checkbox" data-id="${e[0]}" ${cur.done.includes(e[0])?'checked':''}><div><b>${esc(e[1])}</b><span>${esc(e[2])}</span></div></label>`).join(''):'<p class="muted">Rien à cocher aujourd’hui.</p>';
+ prog(pl.x.length);
+ for(const k of ['pEx','pAm','pTest']){$(k).value=cur[k]??0;$(k).classList.toggle('unset',cur[k]==null);$('o'+k.slice(1)).textContent=cur[k]==null?'–':cur[k]+'/10'}
+ $('note').value=cur.note||'';verdict();hist();
+ $('critT').textContent=S.phase<5?'Passer à la phase '+(S.phase+1)+' quand':'Pour éviter la rechute';
+ $('crit').innerHTML=P.crit.map(c=>`<li>${esc(c)}</li>`).join('');
+ $('next').textContent=S.phase<5?'Je remplis les critères : phase '+(S.phase+1):'Revenir à la phase 1';
+}
+function prog(n){const d=document.querySelectorAll('#list input:checked').length;$('prog').style.width=n?(100*d/n)+'%':'100%'}
+function verdict(){const v=Math.max(...['pEx','pAm','pTest'].map(k=>cur[k]??-1));const el=$('verdict');
+ if(v<0){el.className='verdict';el.innerHTML='<b>Note ta douleur</b>Bouge les curseurs pour la séance, ce matin et le test.';return}
+ const [c,t,m]=v<=3?['v0','Continuer','Charge bien tolérée, tu peux progresser.']:v<=5?['v1','Garder le même niveau','Un peu trop : reste au même niveau ou baisse de 20 à 30 % quelques jours.']:['v2','Revenir en arrière','Trop : reviens au niveau ou à la phase précédente et réduis le basket.'];
+ el.className='verdict '+c;el.innerHTML=`<b>${t} (${v}/10)</b>${m}`}
+function hist(){const rows=[];for(let i=13;i>=0;i--){const d=new Date(today);d.setDate(d.getDate()-i);const k=ymd(d),e=S.days[k];
+ const v=e?Math.max(e.pEx??-1,e.pAm??-1,e.pTest??-1):-1;const c=v<0?'':v<=3?'c0':v<=5?'c1':'c2';const done=e&&e.done&&e.done.length;
+ rows.push(`<div class="dy${i==0?' today':''}" aria-label="${D[d.getDay()]} ${d.getDate()} : ${v<0?'pas de douleur notée':'douleur '+v+' sur 10'}${done?', séance faite':''}"><span>${D[d.getDay()].slice(0,2)} ${d.getDate()}</span><i class="${c}">${v<0?'':v}</i><small>${done?'✓':''}</small></div>`)}
+ $('hist').innerHTML=rows.join('')}
+async function persist(msg){cur.date=TODAY;S.days[TODAY]=cur;keep();$('status').textContent='Enregistrement…';
+ $('status').textContent=keep()?(msg||'Enregistré sur ce téléphone'):'Impossible d’enregistrer : télécharge une sauvegarde'
+ hist()}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(b){const n=+b.dataset.p;if(n!=S.phase){S.phase=n;S.start=TODAY;persist('Phase '+n+' commencée aujourd’hui');render()}}});
+$('list').addEventListener('change',e=>{const id=e.target.dataset.id;if(!id)return;cur.done=cur.done.filter(x=>x!=id);if(e.target.checked)cur.done.push(id);e.target.closest('.ex').classList.toggle('done',e.target.checked);prog(document.querySelectorAll('#list input').length);persist()});
+for(const k of ['pEx','pAm','pTest'])$(k).addEventListener('input',e=>{cur[k]=+e.target.value;e.target.classList.remove('unset');$('o'+k.slice(1)).textContent=cur[k]+'/10';verdict()});
+$('save').addEventListener('click',()=>{cur.note=$('note').value;persist('Journée enregistrée')});
+$('next').addEventListener('click',()=>{S.phase=S.phase<5?S.phase+1:1;S.start=TODAY;persist('Phase '+S.phase+' commencée aujourd’hui');render()});
+load();render();
+function bkinfo(){const n=Object.keys(S.days).length;const l=S.lastBackup;const age=l?Math.floor((parse(TODAY)-parse(l))/864e5):null;
+ $('bkinfo').textContent=n+' jour(s) enregistré(s) sur ce téléphone. '+(l?'Dernière sauvegarde : il y a '+age+' jour(s).':'Aucune sauvegarde encore.')+' Fais-en une chaque semaine.';
+ $('bk').classList.toggle('warn',!l||age>=7)}
+function dump(){return JSON.stringify({app:'genou',v:1,saved:TODAY,phase:S.phase,start:S.start,days:S.days})}
+$('dl').addEventListener('click',()=>{try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([dump()],{type:'application/json'}));a.download='genou-sauvegarde-'+TODAY+'.json';document.body.appendChild(a);a.click();a.remove();S.lastBackup=TODAY;keep();bkinfo();$('bkst').textContent='Sauvegarde téléchargée'}catch(e){$('bkst').textContent='Téléchargement impossible : utilise Copier'}});
+$('cp').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(dump());S.lastBackup=TODAY;keep();bkinfo();$('bkst').textContent='Copié : colle-le dans tes notes ou envoie-le-toi'}catch(e){$('paste').value=dump();$('bkst').textContent='Copie bloquée : le texte est dans la zone ci-dessus, copie-le à la main'}});
+function restore(t){try{const j=JSON.parse(t);if(j.app!=='genou'||!j.days)throw 0;
+ for(const[k,v]of Object.entries(j.days)){const o=S.days[k];if(!o||(v.done||[]).length+(v.pEx!=null)+(v.pAm!=null)+(v.pTest!=null)>=(o.done||[]).length+(o.pEx!=null)+(o.pAm!=null)+(o.pTest!=null))S.days[k]=v}
+ if(j.phase){S.phase=j.phase;S.start=j.start||S.start}keep();render();bkinfo();$('bkst').textContent='Restauré : '+Object.keys(j.days).length+' jour(s)'}catch(e){$('bkst').textContent='Ce n’est pas une sauvegarde valide'}}
+$('rs').addEventListener('click',()=>restore($('paste').value));
+$('file').addEventListener('change',e=>{const f=e.target.files[0];if(f)f.text().then(restore)});
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+bkinfo();
+
+
+}
+</script>
+</body></html>
